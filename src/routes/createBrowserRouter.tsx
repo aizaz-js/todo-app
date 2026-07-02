@@ -6,10 +6,13 @@ import { Route, createBrowserRouter, createRoutesFromElements, Navigate } from '
 import { ROUTES } from '#/constants';
 import { useAuth } from '#/context';
 import { PrivateRoute } from '#/routes/PrivateRoute';
+import { PublicRoute } from '#/routes/PublicRoute';
 
 const Home = lazy(() => import('#/pages/Home'));
 const Unauthorized = lazy(() => import('#/pages/Unauthorized'));
 const LoginPage = lazy(() => import('#/pages/login'));
+const SignupPage = lazy(() => import('#/pages/signup'));
+const TodoPage = lazy(() => import('#/pages/todo'));
 
 // replace this with your own loading component
 const LoadingFallback = (): JSX.Element => (
@@ -20,9 +23,9 @@ const LoadingFallback = (): JSX.Element => (
 const RedirectHandler = () => {
   const { session, isLoading } = useAuth();
 
-  if (isLoading) return null; // brief nothing-render while we resolve session
+  if (isLoading) return null;
 
-  return session ? <Navigate to={ROUTES.HOME} replace /> : <Navigate to={ROUTES.LOGIN} replace />;
+  return session ? <Navigate to={ROUTES.TODO} replace /> : <Navigate to={ROUTES.LOGIN} replace />;
 };
 
 export const createPrivateRoute = (Component: React.ComponentType): JSX.Element => {
@@ -39,14 +42,29 @@ export const router = createBrowserRouter(
   createRoutesFromElements(
     <>
       <Route path={ROUTES.HOME} element={createPrivateRoute(Home)} />
+      <Route path={ROUTES.TODO} element={createPrivateRoute(TodoPage)} />
+
       <Route
         path={ROUTES.LOGIN}
         element={
-          <Suspense fallback={<LoadingFallback />}>
-            <LoginPage />
-          </Suspense>
+          <PublicRoute>
+            <Suspense fallback={<LoadingFallback />}>
+              <LoginPage />
+            </Suspense>
+          </PublicRoute>
         }
       />
+      <Route
+        path={ROUTES.SIGNUP}
+        element={
+          <PublicRoute>
+            <Suspense fallback={<LoadingFallback />}>
+              <SignupPage />
+            </Suspense>
+          </PublicRoute>
+        }
+      />
+
       <Route
         path={ROUTES.UN_AUTHORIZED}
         element={
