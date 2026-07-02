@@ -17,8 +17,11 @@ const LoadingFallback = (): JSX.Element => (
   </div>
 );
 const RedirectHandler = () => {
-  const { token } = useAuth();
-  return token ? <Navigate to={ROUTES.HOME} replace /> : <Navigate to={ROUTES.AUTH} replace />;
+  const { session, isLoading } = useAuth();
+
+  if (isLoading) return null; // brief nothing-render while we resolve session
+
+  return session ? <Navigate to={ROUTES.HOME} replace /> : <Navigate to={ROUTES.LOGIN} replace />;
 };
 
 export const createPrivateRoute = (Component: React.ComponentType): JSX.Element => {
