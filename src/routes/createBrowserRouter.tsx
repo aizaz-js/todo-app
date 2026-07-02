@@ -9,6 +9,7 @@ import { PrivateRoute } from '#/routes/PrivateRoute';
 
 const Home = lazy(() => import('#/pages/Home'));
 const Unauthorized = lazy(() => import('#/pages/Unauthorized'));
+const LoginPage = lazy(() => import('#/pages/login'));
 
 // replace this with your own loading component
 const LoadingFallback = (): JSX.Element => (
@@ -38,6 +39,14 @@ export const router = createBrowserRouter(
   createRoutesFromElements(
     <>
       <Route path={ROUTES.HOME} element={createPrivateRoute(Home)} />
+      <Route
+        path={ROUTES.LOGIN}
+        element={
+          <Suspense fallback={<LoadingFallback />}>
+            <LoginPage />
+          </Suspense>
+        }
+      />
       <Route
         path={ROUTES.UN_AUTHORIZED}
         element={
