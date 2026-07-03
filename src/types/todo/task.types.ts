@@ -21,6 +21,7 @@ export interface Task {
 export interface CreateTaskPayload {
   title: string;
   userId: string;
+  imageUrl?: string | null;
 }
 
 /**

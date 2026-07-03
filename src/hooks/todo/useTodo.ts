@@ -31,7 +31,7 @@ interface UseTodoResult {
   isCreating: boolean;
   isUpdating: boolean;
   isDeleting: boolean;
-  handleCreateTask: (title: string) => void;
+  handleCreateTask: (title: string, imageUrl?: string) => void;
   handleUpdateTask: (id: number, payload: UpdateTaskPayload) => void;
   handleDeleteTask: (id: number) => void;
   handleToggleStatus: (task: Task) => void;
@@ -70,13 +70,14 @@ export const useTodo = ({ filter = 'all' }: UseTodoProps = {}): UseTodoResult =>
    * - Inject userId from the current session (component doesn't need to know about this)
    */
   const handleCreateTask = useCallback(
-    (title: string) => {
+    (title: string, imageUrl?: string) => {
       const trimmed = title.trim();
       if (!trimmed || !user?.id) return;
 
       const payload: CreateTaskPayload = {
         title: trimmed,
         userId: user.id,
+        imageUrl: imageUrl ?? null,
       };
 
       createTask(payload);

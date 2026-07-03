@@ -32,6 +32,7 @@ export const useCreateTask = (
           user_id: payload.userId,
           status: 'in_progress',
           completed: false,
+          image_url: payload.imageUrl ?? null,
         })
         .select()
         .single();

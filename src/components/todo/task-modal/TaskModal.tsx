@@ -1,22 +1,18 @@
+// src/components/todo/task-modal/TaskModal.tsx
 import type { JSX } from 'react';
-import { useEffect } from 'react';
+import { useEffect, useState } from 'react';
 
 import { zodResolver } from '@hookform/resolvers/zod';
 import type { SubmitHandler } from 'react-hook-form';
 import { useForm } from 'react-hook-form';
 
+import FileUpload from '#/components/common/file-upload';
 import Modal from '#/components/common/modal';
 import { Button } from '#/components/ui/Button';
 import { taskSchema } from '#/schemas/taskSchema';
 import type { TaskFormData } from '#/schemas/taskSchema';
 import type { Task } from '#/types/todo';
 
-/**
- * Modal modes:
- * - 'create' → empty form, submit creates a new task
- * - 'edit'   → pre-filled form, submit updates the task
- * - 'view'   → read-only, shows task details with an Edit button
- */
 export type ModalMode = 'create' | 'edit' | 'view';
 
 interface TaskModalProps {
@@ -24,8 +20,8 @@ interface TaskModalProps {
   mode: ModalMode;
   task?: Task | null;
   onClose: () => void;
-  onCreate: (title: string) => void;
-  onUpdate: (id: number, title: string) => void;
+  onCreate: (title: string, imageUrl?: string) => void;
+  onUpdate: (id: number, title: string, imageUrl?: string | null) => void;
   isSubmitting?: boolean;
 }
 
@@ -35,13 +31,6 @@ const TITLES: Record<ModalMode, string> = {
   view: 'Task Details',
 };
 
-/**
- * TaskModal — handles create, edit, and view modes in one component.
- *
- * Lives in components/todo/task-modal per the lead's folder convention.
- * Uses React Hook Form + Zod for form validation.
- * Delegates API calls to parent via onCreate/onUpdate callbacks.
- */
 const TaskModal = ({
   isOpen,
   mode,
@@ -54,6 +43,8 @@ const TaskModal = ({
   const isView = mode === 'view';
   const isCreate = mode === 'create';
 
+  const [imageUrl, setImageUrl] = useState<string | null>(null);
+
   const {
     register,
     handleSubmit,
@@ -64,31 +55,27 @@ const TaskModal = ({
     defaultValues: { title: task?.title ?? '' },
   });
 
-  // Reset form when modal opens or mode/task changes
+  // Reset form + image when modal opens
   useEffect(() => {
-    if (isOpen && mode !== 'edit') {
+    if (isOpen) {
       reset({ title: task?.title ?? '' });
+      setImageUrl(task?.imageUrl ?? null);
     }
-    if (isOpen && mode === 'edit') {
-      reset({ title: task?.title ?? '' });
-    }
-  }, [isOpen, mode, task?.title, reset]);
+  }, [isOpen, task, reset]);
 
   const onSubmit: SubmitHandler<TaskFormData> = ({ title }) => {
     if (isCreate) {
-      onCreate(title);
+      onCreate(title, imageUrl ?? undefined);
     } else if (mode === 'edit' && task) {
-      onUpdate(task.id, title);
+      onUpdate(task.id, title, imageUrl);
     }
     onClose();
   };
 
   const footer = isView ? (
-    <>
-      <Button variant='outline' onClick={onClose}>
-        Close
-      </Button>
-    </>
+    <Button variant='outline' onClick={onClose}>
+      Close
+    </Button>
   ) : (
     <>
       <Button variant='outline' onClick={onClose} disabled={isSubmitting}>
@@ -103,8 +90,7 @@ const TaskModal = ({
   return (
     <Modal isOpen={isOpen} onClose={onClose} title={TITLES[mode]} footer={footer}>
       {isView && task ? (
-        // View mode — read only
-        <div className='space-y-3'>
+        <div className='space-y-4'>
           <div>
             <p className='text-xs font-medium text-slate-500 uppercase tracking-wide mb-1'>Title</p>
             <p className='text-slate-800'>{task.title}</p>
@@ -119,14 +105,25 @@ const TaskModal = ({
               {task.status === 'completed' ? 'Completed' : 'In Progress'}
             </span>
           </div>
+          {task.imageUrl && (
+            <div>
+              <p className='text-xs font-medium text-slate-500 uppercase tracking-wide mb-1'>Attachment</p>
+              <img
+                src={task.imageUrl}
+                alt='Task attachment'
+                className='w-full max-h-64 object-cover rounded-lg border border-slate-200 cursor-pointer'
+                onClick={() => window.open(task.imageUrl!, '_blank')}
+              />
+              <p className='text-xs text-slate-400 mt-1'>Click to open full size</p>
+            </div>
+          )}
           <div>
             <p className='text-xs font-medium text-slate-500 uppercase tracking-wide mb-1'>Created</p>
             <p className='text-slate-600 text-sm'>{new Date(task.createdAt).toLocaleDateString()}</p>
           </div>
         </div>
       ) : (
-        // Create / Edit mode — form
-        <form id='task-form' onSubmit={handleSubmit(onSubmit)} noValidate>
+        <form id='task-form' onSubmit={handleSubmit(onSubmit)} noValidate className='space-y-4'>
           <div>
             <label htmlFor='title' className='block text-sm font-medium mb-1 text-slate-700'>
               Task title
@@ -143,6 +140,12 @@ const TaskModal = ({
             />
             {errors.title && <p className='mt-1 text-sm text-red-600'>{errors.title.message}</p>}
           </div>
+
+          <FileUpload
+            currentImageUrl={imageUrl}
+            onUpload={url => setImageUrl(url)}
+            onRemove={() => setImageUrl(null)}
+          />
         </form>
       )}
     </Modal>
