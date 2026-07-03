@@ -75,13 +75,13 @@ const Todo = (): JSX.Element => {
   const openEditModal = (task: Task) => setModal({ isOpen: true, mode: 'edit', task });
   const closeModal = () => setModal(INITIAL_MODAL);
 
-  const handleModalCreate = (title: string) => {
-    handleCreateTask(title);
+  const handleModalCreate = (title: string, imageUrl?: string) => {
+    handleCreateTask(title, imageUrl);
     closeModal();
   };
 
-  const handleModalUpdate = (id: number, title: string) => {
-    handleUpdateTask(id, { title });
+  const handleModalUpdate = (id: number, title: string, imageUrl?: string | null) => {
+    handleUpdateTask(id, { title, imageUrl });
     closeModal();
   };
 
