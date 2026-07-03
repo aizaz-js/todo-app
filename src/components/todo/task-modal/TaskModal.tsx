@@ -26,7 +26,6 @@ interface TaskModalProps {
   onClose: () => void;
   onCreate: (title: string) => void;
   onUpdate: (id: number, title: string) => void;
-  onSwitchToEdit: () => void;
   isSubmitting?: boolean;
 }
 
@@ -50,7 +49,6 @@ const TaskModal = ({
   onClose,
   onCreate,
   onUpdate,
-  onSwitchToEdit,
   isSubmitting = false,
 }: TaskModalProps): JSX.Element => {
   const isView = mode === 'view';
@@ -68,10 +66,13 @@ const TaskModal = ({
 
   // Reset form when modal opens or mode/task changes
   useEffect(() => {
-    if (isOpen) {
+    if (isOpen && mode !== 'edit') {
       reset({ title: task?.title ?? '' });
     }
-  }, [isOpen, task, reset]);
+    if (isOpen && mode === 'edit') {
+      reset({ title: task?.title ?? '' });
+    }
+  }, [isOpen, mode, task?.title, reset]);
 
   const onSubmit: SubmitHandler<TaskFormData> = ({ title }) => {
     if (isCreate) {
@@ -87,7 +88,6 @@ const TaskModal = ({
       <Button variant='outline' onClick={onClose}>
         Close
       </Button>
-      <Button onClick={onSwitchToEdit}>Edit</Button>
     </>
   ) : (
     <>

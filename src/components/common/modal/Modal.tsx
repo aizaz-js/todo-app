@@ -45,10 +45,19 @@ const Modal = ({ isOpen, onClose, title, children, footer }: ModalProps): JSX.El
   return createPortal(
     <div className='fixed inset-0 z-50 flex items-center justify-center'>
       {/* Backdrop */}
-      <div className='absolute inset-0 bg-black/50 backdrop-blur-sm' onClick={onClose} />
+      <div
+        className='absolute inset-0 bg-black/50 backdrop-blur-sm'
+        onClick={e => {
+          e.stopPropagation();
+          onClose();
+        }}
+      />
 
       {/* Modal panel */}
-      <div className='relative z-10 w-full max-w-md mx-4 bg-white rounded-2xl shadow-xl border border-slate-200'>
+      <div
+        className='relative z-10 w-full max-w-md mx-4 bg-white rounded-2xl shadow-xl border border-slate-200'
+        onClick={e => e.stopPropagation()}
+      >
         {/* Header */}
         <div className='flex items-center justify-between px-6 py-4 border-b border-slate-200'>
           <h2 className='text-lg font-semibold text-slate-800'>{title}</h2>
