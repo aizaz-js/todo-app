@@ -3,8 +3,6 @@ import { useEffect } from 'react';
 
 import { createPortal } from 'react-dom';
 
-import { Button } from '#/components/ui/Button';
-
 interface ModalProps {
   isOpen: boolean;
   onClose: () => void;
