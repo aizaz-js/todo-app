@@ -8,6 +8,7 @@ interface TaskItemProps {
   onToggle: (task: Task) => void;
   onEdit: (task: Task) => void;
   onDelete: (id: number) => void;
+  onView: (task: Task) => void;
   isUpdating?: boolean;
   isDeleting?: boolean;
 }
@@ -23,6 +24,7 @@ const TaskItem = ({
   onToggle,
   onEdit,
   onDelete,
+  onView,
   isUpdating = false,
   isDeleting = false,
 }: TaskItemProps): JSX.Element => {
@@ -53,7 +55,9 @@ const TaskItem = ({
         {isCompleted ? 'Completed' : 'In Progress'}
       </span>
 
-      {/* Edit button */}
+      <Button variant='ghost' size='sm' onClick={() => onView(task)} disabled={isUpdating || isDeleting}>
+        View
+      </Button>
       <Button variant='outline' size='sm' onClick={() => onEdit(task)} disabled={isUpdating || isDeleting}>
         Edit
       </Button>

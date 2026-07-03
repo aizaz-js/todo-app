@@ -11,6 +11,7 @@ interface TaskListProps {
   onToggle: (task: Task) => void;
   onEdit: (task: Task) => void;
   onDelete: (id: number) => void;
+  onView: (task: Task) => void;
 }
 
 /**
@@ -27,6 +28,7 @@ const TaskList = ({
   onToggle,
   onEdit,
   onDelete,
+  onView,
 }: TaskListProps): JSX.Element => {
   if (isLoading) {
     return (
@@ -56,6 +58,7 @@ const TaskList = ({
           onToggle={onToggle}
           onEdit={onEdit}
           onDelete={onDelete}
+          onView={onView}
           isUpdating={isUpdating}
           isDeleting={isDeleting}
         />
