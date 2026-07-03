@@ -1,6 +1,9 @@
 import type { JSX } from 'react';
 import { useState } from 'react';
 
+import { useSearchParams } from 'react-router-dom';
+
+import TaskFilters from '#/components/todo/task-filters';
 import TaskInput from '#/components/todo/task-input';
 import TaskList from '#/components/todo/task-list';
 import TaskModal from '#/components/todo/task-modal';
@@ -9,11 +12,8 @@ import { Button } from '#/components/ui/Button';
 import { useAuth } from '#/context';
 import { useAuthActions } from '#/hooks';
 import { useTodo } from '#/hooks/todo';
-import type { Task } from '#/types/todo';
+import type { Task, TaskFilter } from '#/types/todo';
 
-/**
- * Modal state — tracks which modal is open and what task it's showing.
- */
 interface ModalState {
   isOpen: boolean;
   mode: ModalMode;
@@ -26,15 +26,35 @@ const INITIAL_MODAL: ModalState = {
   task: null,
 };
 
+const VALID_FILTERS: TaskFilter[] = ['all', 'in_progress', 'completed'];
+
 /**
  * Todo — main component for the todo page.
  *
- * Manages modal state locally (open/close, mode, selected task).
- * Delegates all task business logic to useTodo.
+ * Filter state lives in the URL (?filter=in_progress) so it:
+ * - Survives page refresh
+ * - Can be bookmarked and shared
+ * - Works with browser back/forward
  */
 const Todo = (): JSX.Element => {
   const { user } = useAuth();
   const { handleLogout, isLoggingOut } = useAuthActions();
+
+  // ─── URL filter state ───
+  const [searchParams, setSearchParams] = useSearchParams();
+  const rawFilter = searchParams.get('filter') as TaskFilter | null;
+  const activeFilter: TaskFilter = rawFilter && VALID_FILTERS.includes(rawFilter) ? rawFilter : 'all';
+
+  const handleFilterChange = (filter: TaskFilter) => {
+    if (filter === 'all') {
+      searchParams.delete('filter');
+    } else {
+      searchParams.set('filter', filter);
+    }
+    setSearchParams(searchParams);
+  };
+
+  // ─── Task data ───
   const {
     tasks,
     isLoading,
@@ -45,20 +65,16 @@ const Todo = (): JSX.Element => {
     handleUpdateTask,
     handleDeleteTask,
     handleToggleStatus,
-  } = useTodo();
+  } = useTodo({ filter: activeFilter });
 
+  // ─── Modal state ───
   const [modal, setModal] = useState<ModalState>(INITIAL_MODAL);
 
-  // ─── Modal helpers ───
   const openCreateModal = () => setModal({ isOpen: true, mode: 'create', task: null });
-
   const openViewModal = (task: Task) => setModal({ isOpen: true, mode: 'view', task });
-
   const openEditModal = (task: Task) => setModal({ isOpen: true, mode: 'edit', task });
-
   const closeModal = () => setModal(INITIAL_MODAL);
 
-  // ─── Task action handlers ───
   const handleModalCreate = (title: string) => {
     handleCreateTask(title);
     closeModal();
@@ -67,6 +83,15 @@ const Todo = (): JSX.Element => {
   const handleModalUpdate = (id: number, title: string) => {
     handleUpdateTask(id, { title });
     closeModal();
+  };
+
+  // ─── Counts for filter badges ───
+  // We fetch ALL tasks just for counts (unfiltered)
+  const { tasks: allTasks } = useTodo({ filter: 'all' });
+  const counts = {
+    all: allTasks.length,
+    in_progress: allTasks.filter(t => t.status === 'in_progress').length,
+    completed: allTasks.filter(t => t.status === 'completed').length,
   };
 
   return (
@@ -88,15 +113,16 @@ const Todo = (): JSX.Element => {
 
         {/* Main card */}
         <div className='bg-white rounded-2xl shadow-sm border border-slate-200 p-6'>
-          {/* Quick-add input (still available inline) */}
+          {/* Add task input */}
           <TaskInput onAdd={handleCreateTask} isLoading={isCreating} />
+
+          {/* Filter tabs */}
+          <TaskFilters activeFilter={activeFilter} onChange={handleFilterChange} counts={counts} />
 
           {/* Task count */}
           {!isLoading && (
             <p className='text-xs text-slate-400 mb-3'>
-              {tasks.filter(t => t.status === 'in_progress').length} remaining
-              {' · '}
-              {tasks.length} total
+              {counts.in_progress} remaining · {counts.all} total
             </p>
           )}
 
